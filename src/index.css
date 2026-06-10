@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Fonts ── */
+html { scroll-behavior: smooth; }
+body { font-family: 'Instrument Sans', sans-serif; }
+
+/* ── Highlight underline ── */
+.hl {
+  color: #0a9396;
+  position: relative;
+  display: inline-block;
+}
+.hl::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 0; right: 0;
+  height: 6px;
+  background: #94d2bd;
+  opacity: 0.35;
+  border-radius: 3px;
+  z-index: -1;
+}
+
+/* ── Pulse dot ── */
+.pdot {
+  width: 7px; height: 7px;
+  background: #ee9b00;
+  border-radius: 50%;
+  animation: pulse2 2s infinite;
+  flex-shrink: 0;
+}
+
+/* ── Service card top-bar reveal ── */
+.scard {
+  position: relative;
+  overflow: hidden;
+}
+.scard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: #0a9396;
+  transform: scaleX(0);
+  transition: transform 0.3s;
+  transform-origin: left;
+}
+.scard:hover::before { transform: scaleX(1); }
+
+/* ── Hero background photo ── */
+.hero-bg {
+  position: absolute; inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=1600&q=85&fit=crop');
+  background-size: cover;
+  background-position: center top;
+  filter: blur(3px);
+  transform: scale(1.04);
+}
+.hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(0,18,25,0.82) 0%,
+    rgba(0,95,115,0.70) 50%,
+    rgba(0,18,25,0.75) 100%
+  );
+}
+.stat-divider { border-top: 1px solid rgba(255,255,255,0.15); }
+
+/* ── Button hover effects ── */
+.btn-t:hover {
+  background: #005f73 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(10,147,150,0.35);
+}
+.btn-o:hover { background: rgba(255,255,255,0.12); }
+.btn-w:hover {
+  background: #f0fafa;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+}
+
+/* ── Nav link hover ── */
+.nlink:hover { color: #0a9396; background: #e9f5f5; }
+
+/* ── Hospital card hover ── */
+.hcard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 48px rgba(0,95,115,0.18);
+}
+
+/* ── Value item hover ── */
+.vitem:hover {
+  border-color: #94d2bd;
+  box-shadow: 0 4px 24px rgba(0,95,115,0.10);
+}
