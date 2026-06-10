@@ -2,24 +2,23 @@ import React from 'react';
 import Logo from './Logo';
 
 const PLATFORM_LINKS = [
-  { label: 'Home',      href: '#home' },
-  { label: 'About',     href: '#about' },
-  { label: 'Services',  href: '#services' },
+  { label: 'Home', href: '#home' },
+  { label: 'About', href: '#about' },
+  { label: 'Services', href: '#services' },
   { label: 'Hospitals', href: '#hospitals' },
 ];
 
 const HOSPITAL_LINKS = [
-  { label: 'Register',      href: '#' },
-  { label: 'Admin Login',   href: '#' },
-  { label: 'Pricing Plans', href: '#' },
-  { label: 'Documentation', href: '#' },
+  { label: 'Register', href: '/create-hospital' },
+  { label: 'Pricing Plans', href: '/pricing' },
+  { label: 'Documentation', href: '/documentation' },
 ];
 
 const SUPPORT_LINKS = [
-  { label: 'Contact Us',      href: '#' },
-  { label: 'FAQ',             href: '#' },
-  { label: 'Privacy Policy',  href: '#' },
-  { label: 'Terms of Service',href: '#' },
+  { label: 'Contact Us', href: '/contact' },
+  { label: 'FAQ', href: '/faq' },
+  { label: 'Privacy Policy', href: '/privacy-policy' },
+  { label: 'Terms of Service', href: '/terms-of-service' },
 ];
 
 function LinkList({ links }) {
@@ -44,7 +43,6 @@ export default function Footer() {
     <footer className="bg-navy text-white/60 px-4 sm:px-6 lg:px-8 pt-14 pb-8">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 pb-10 border-b border-white/[0.08] mb-6">
-
           {/* Brand */}
           <div className="col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2.5 mb-3">
@@ -64,12 +62,14 @@ export default function Footer() {
             </div>
             <LinkList links={PLATFORM_LINKS} />
           </div>
+
           <div>
             <div className="text-[0.72rem] font-semibold uppercase tracking-widest text-white/35 mb-4">
               For Hospitals
             </div>
             <LinkList links={HOSPITAL_LINKS} />
           </div>
+
           <div>
             <div className="text-[0.72rem] font-semibold uppercase tracking-widest text-white/35 mb-4">
               Support
