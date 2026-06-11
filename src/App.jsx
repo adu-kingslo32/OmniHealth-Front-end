@@ -16,12 +16,36 @@ import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminHospitals from './pages/AdminHospitals';
 import AdminApprovals from './pages/AdminApprovals';
+import AdminReports from './pages/AdminReports';
 import AdminSubscriptions from './pages/AdminSubscriptions';
 import AdminUsers from './pages/AdminUsers';
 import AdminAnalytics from './pages/AdminAnalytics';
+import AdminSupport from './pages/AdminSupport';
 import AdminSettings from './pages/AdminSettings';
 
-const P = ({ children }) => <ProtectedRoute>{children}</ProtectedRoute>;
+import TenantLandingPage from './tenant/pages/TenantLandingPage';
+import PatientLoginPage from './tenant/pages/PatientLoginPage';
+import PatientRegisterPage from './tenant/pages/PatientRegisterPage';
+import TenantAdminLoginPage from './tenant/pages/TenantAdminLoginPage';
+import DoctorLoginPage from './tenant/pages/DoctorLoginPage';
+import TenantAdminDashboard from './tenant/pages/TenantAdminDashboard';
+import TenantAppointmentsPage from './tenant/pages/TenantAppointmentsPage';
+import TenantDoctorPage from './tenant/pages/TenantDoctorPage';
+import TenantDepartmentsPage from './tenant/pages/TenantDepartmentsPage';
+import TenantPatientsPage from './tenant/pages/TenantPatientsPage';
+import TenantReportsPage from './tenant/pages/TenantReportsPage';
+
+const SuperAdminRoute = ({ children }) => (
+  <ProtectedRoute allow={['super-admin']}>{children}</ProtectedRoute>
+);
+
+const TenantAdminRoute = ({ children }) => (
+  <ProtectedRoute allow={['tenant-admin']}>{children}</ProtectedRoute>
+);
+
+const DoctorRoute = ({ children }) => (
+  <ProtectedRoute allow={['doctor']}>{children}</ProtectedRoute>
+);
 
 export default function App() {
   return (
@@ -36,15 +60,150 @@ export default function App() {
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/terms-of-service" element={<TermsPage />} />
-          <Route path="/admin/login" element={<AdminLogin />} />
 
-          <Route path="/admin/dashboard" element={<P><AdminDashboard /></P>} />
-          <Route path="/admin/hospitals" element={<P><AdminHospitals /></P>} />
-          <Route path="/admin/approvals" element={<P><AdminApprovals /></P>} />
-          <Route path="/admin/subscriptions" element={<P><AdminSubscriptions /></P>} />
-          <Route path="/admin/users" element={<P><AdminUsers /></P>} />
-          <Route path="/admin/analytics" element={<P><AdminAnalytics /></P>} />
-          <Route path="/admin/settings" element={<P><AdminSettings /></P>} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <SuperAdminRoute>
+                <AdminDashboard />
+              </SuperAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/hospitals"
+            element={
+              <SuperAdminRoute>
+                <AdminHospitals />
+              </SuperAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/approvals"
+            element={
+              <SuperAdminRoute>
+                <AdminApprovals />
+              </SuperAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/reports"
+            element={
+              <SuperAdminRoute>
+                <AdminReports />
+              </SuperAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/subscriptions"
+            element={
+              <SuperAdminRoute>
+                <AdminSubscriptions />
+              </SuperAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <SuperAdminRoute>
+                <AdminUsers />
+              </SuperAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/analytics"
+            element={
+              <SuperAdminRoute>
+                <AdminAnalytics />
+              </SuperAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/support"
+            element={
+              <SuperAdminRoute>
+                <AdminSupport />
+              </SuperAdminRoute>
+            }
+          />
+          <Route
+            path="/admin/settings"
+            element={
+              <SuperAdminRoute>
+                <AdminSettings />
+              </SuperAdminRoute>
+            }
+          />
+
+          <Route path="/tenant" element={<TenantLandingPage />} />
+          <Route path="/tenant/patient-login" element={<PatientLoginPage />} />
+          <Route path="/tenant/patient-register" element={<PatientRegisterPage />} />
+          <Route path="/tenant/book-appointment" element={<TenantLandingPage />} />
+          <Route path="/tenant/doctor-login" element={<DoctorLoginPage />} />
+          <Route path="/tenant/admin-login" element={<TenantAdminLoginPage />} />
+
+          <Route
+            path="/tenant/admin/dashboard"
+            element={
+              <TenantAdminRoute>
+                <TenantAdminDashboard />
+              </TenantAdminRoute>
+            }
+          />
+          <Route
+            path="/tenant/admin/appointments"
+            element={
+              <TenantAdminRoute>
+                <TenantAppointmentsPage />
+              </TenantAdminRoute>
+            }
+          />
+          <Route
+            path="/tenant/admin/doctors"
+            element={
+              <TenantAdminRoute>
+                <TenantDoctorPage />
+              </TenantAdminRoute>
+            }
+          />
+          <Route
+            path="/tenant/admin/departments"
+            element={
+              <TenantAdminRoute>
+                <TenantDepartmentsPage />
+              </TenantAdminRoute>
+            }
+          />
+          <Route
+            path="/tenant/admin/patients"
+            element={
+              <TenantAdminRoute>
+                <TenantPatientsPage />
+              </TenantAdminRoute>
+            }
+          />
+          <Route
+            path="/tenant/admin/reports"
+            element={
+              <TenantAdminRoute>
+                <TenantReportsPage />
+              </TenantAdminRoute>
+            }
+          />
+
+          <Route
+            path="/tenant/doctor/dashboard"
+            element={
+              <DoctorRoute>
+                <TenantLandingPage />
+              </DoctorRoute>
+            }
+          />
+
+          <Route path="/tenant/services" element={<TenantLandingPage />} />
+          <Route path="/tenant/doctors" element={<TenantLandingPage />} />
+          <Route path="/tenant/support" element={<TenantLandingPage />} />
+          <Route path="/tenant/privacy" element={<TenantLandingPage />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

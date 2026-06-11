@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import Logo from '../components/Logo';
 
 /* ─────────────────────────────────────────────
@@ -781,7 +781,6 @@ const EMPTY = {
 };
 
 export default function CreateHospital() {
-  const navigate = useNavigate();
   const [step, setStep]       = useState(1);
   const [formData, setFormData] = useState(EMPTY);
   const [errors, setErrors]   = useState({});

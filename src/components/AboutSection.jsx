@@ -37,33 +37,33 @@ export default function AboutSection() {
     <section id="about" className="py-20 lg:py-28 px-4 sm:px-6 lg:px-8 bg-white">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 xl:gap-20 items-center">
-
-          {/* ── Images ── */}
           <div className="relative h-[360px] sm:h-[420px] lg:h-[480px]">
-            {/* Main photo */}
             <div className="absolute left-0 top-0 w-[58%] sm:w-[55%] h-[90%] rounded-2xl overflow-hidden shadow-card-lg">
               <img
-                src="https://images.unsplash.com/photo-1651008376811-b90baee60c1f?w=600&q=90&fit=crop&crop=top"
-                alt="Female doctor in white coat"
-                className="w-full h-full object-cover object-top"
+                src="https://img.freepik.com/premium-photo/portrait-african-female-doctor-scrub-lab-coat-with-stethoscope-against-white-background_535916-319.jpg"
+                alt="Black female healthcare professional smiling in a medical setting"
+                className="w-full h-full object-cover object-center"
               />
             </div>
-            {/* Secondary photo */}
+
             <div className="absolute right-0 bottom-0 w-[46%] sm:w-[44%] h-[68%] rounded-2xl overflow-hidden shadow-card border-4 border-white">
               <img
-                src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=500&q=90&fit=crop&crop=center"
-                alt="Doctor consulting patient"
-                className="w-full h-full object-cover"
+                src="https://img.magnific.com/premium-photo/african-american-woman-doctor-talking-about-pregnancy-appointment-cabinet-patient-expecting-child-having-consultation-with-physician-check-healthcare-pregnant-adult_482257-27692.jpg?semt=ais_hybrid&w=740&q=80"
+                alt="Black doctor consulting with a patient"
+                className="w-full h-full object-cover object-center"
               />
             </div>
-            {/* Badge */}
+
             <div className="absolute top-1/2 right-[-10px] sm:right-[-20px] -translate-y-1/2 bg-teal text-white rounded-2xl px-4 sm:px-5 py-4 text-center shadow-card z-10">
               <div className="font-display text-2xl sm:text-3xl font-bold">98%</div>
-              <div className="text-[0.7rem] sm:text-xs opacity-85 mt-1 leading-tight">Patient<br />Satisfaction</div>
+              <div className="text-[0.7rem] sm:text-xs opacity-85 mt-1 leading-tight">
+                Patient
+                <br />
+                Satisfaction
+              </div>
             </div>
           </div>
 
-          {/* ── Text ── */}
           <div>
             <span className="inline-block text-xs font-semibold uppercase tracking-widest text-teal bg-teal-pale px-4 py-1.5 rounded-full mb-4">
               About OmniHealth
