@@ -57,7 +57,7 @@ export default function DoctorLoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || '/tenant';
+  const from = location.state?.from?.pathname || '/tenant/doctor/dashboard';
 
   const [form, setForm] = useState({
     workerId: '',

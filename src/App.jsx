@@ -1,6 +1,7 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { DoctorPortalProvider } from './context/DoctorPortalContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import LandingPage from './pages/LandingPage';
@@ -22,6 +23,11 @@ import AdminUsers from './pages/AdminUsers';
 import AdminAnalytics from './pages/AdminAnalytics';
 import AdminSupport from './pages/AdminSupport';
 import AdminSettings from './pages/AdminSettings';
+
+import DoctorOverview from './pages/DoctorOverview';
+import DoctorMessages from './pages/DoctorMessages';
+import DoctorAvailability from './pages/DoctorAvailability';
+import DoctorProfile from './pages/DoctorProfile';
 
 import TenantLandingPage from './tenant/pages/TenantLandingPage';
 import PatientLoginPage from './tenant/pages/PatientLoginPage';
@@ -47,10 +53,10 @@ const DoctorRoute = ({ children }) => (
   <ProtectedRoute allow={['doctor']}>{children}</ProtectedRoute>
 );
 
-export default function App() {
+export default function AppRoutes() {
   return (
     <AuthProvider>
-      <Router>
+      <DoctorPortalProvider>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/create-hospital" element={<CreateHospital />} />
@@ -195,7 +201,47 @@ export default function App() {
             path="/tenant/doctor/dashboard"
             element={
               <DoctorRoute>
-                <TenantLandingPage />
+                <DoctorOverview />
+              </DoctorRoute>
+            }
+          />
+          <Route
+            path="/tenant/doctor/schedule"
+            element={
+              <DoctorRoute>
+                <DoctorOverview />
+              </DoctorRoute>
+            }
+          />
+          <Route
+            path="/tenant/doctor/appointments"
+            element={
+              <DoctorRoute>
+                <DoctorOverview />
+              </DoctorRoute>
+            }
+          />
+          <Route
+            path="/tenant/doctor/messages"
+            element={
+              <DoctorRoute>
+                <DoctorMessages />
+              </DoctorRoute>
+            }
+          />
+          <Route
+            path="/tenant/doctor/availability"
+            element={
+              <DoctorRoute>
+                <DoctorAvailability />
+              </DoctorRoute>
+            }
+          />
+          <Route
+            path="/tenant/doctor/profile"
+            element={
+              <DoctorRoute>
+                <DoctorProfile />
               </DoctorRoute>
             }
           />
@@ -207,7 +253,7 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </Router>
+      </DoctorPortalProvider>
     </AuthProvider>
   );
 }

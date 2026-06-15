@@ -39,7 +39,7 @@ export default function DashboardLayout({ children, title, subtitle }) {
                 {admin?.name?.[0] ?? 'A'}
               </div>
               <span className="text-xs font-semibold text-teal-dark hidden sm:block whitespace-nowrap">
-                {admin?.name ?? 'Super Admin'}
+                {admin?.name ?? 'Hospital Admin'}
               </span>
             </div>
           </div>

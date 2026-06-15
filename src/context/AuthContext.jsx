@@ -1,80 +1,86 @@
-import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 
 const AuthContext = createContext(null);
 
-function normalizeRole(role) {
-  if (role === 'super-admin' || role === 'superadmin') return 'super-admin';
-  if (role === 'tenant-admin' || role === 'tenantadmin') return 'tenant-admin';
-  if (role === 'doctor' || role === 'tenant-doctor') return 'doctor';
-  return role || null;
-}
-
-function normalizeUser(userData = {}) {
-  const normalizedRole = normalizeRole(userData?.role);
-
-  return {
-    id: userData?.id || null,
-    name: userData?.name || '',
-    email: userData?.email || '',
-    workerId: userData?.workerId || '',
-    role: normalizedRole,
-    tenantId: userData?.tenantId || null,
-    hospitalName: userData?.hospitalName || '',
-    department: userData?.department || '',
-    specialty: userData?.specialty || '',
-    permissions: Array.isArray(userData?.permissions) ? userData.permissions : [],
-  };
-}
-
 export function AuthProvider({ children }) {
-  const [admin, setAdmin] = useState(() => {
+  const [user, setUser] = useState(() => {
     try {
-      const stored = localStorage.getItem('omni_admin');
-      return stored ? normalizeUser(JSON.parse(stored)) : null;
+      const stored = localStorage.getItem('omni_user');
+      return stored ? JSON.parse(stored) : null;
     } catch {
       return null;
     }
   });
 
   const login = useCallback((userData, token) => {
-    const normalizedUser = normalizeUser(userData);
-
-    localStorage.setItem('omni_token', token || '');
-    localStorage.setItem('omni_admin', JSON.stringify(normalizedUser));
-    setAdmin(normalizedUser);
+    localStorage.setItem('omni_token', token);
+    localStorage.setItem('omni_user', JSON.stringify(userData));
+    // Keep legacy keys so existing admin pages don't break
+    if (userData.role === 'super-admin') {
+      localStorage.setItem('omni_admin', JSON.stringify(userData));
+    }
+    if (userData.role === 'patient') {
+      localStorage.setItem('omni_patient', JSON.stringify(userData));
+      localStorage.setItem('omni_patient_token', token);
+    }
+    setUser(userData);
   }, []);
 
   const logout = useCallback(() => {
     localStorage.removeItem('omni_token');
+    localStorage.removeItem('omni_user');
     localStorage.removeItem('omni_admin');
-    setAdmin(null);
+    localStorage.removeItem('omni_patient');
+    localStorage.removeItem('omni_patient_token');
+    setUser(null);
   }, []);
 
-  const value = useMemo(() => {
-    const isAuthenticated = !!admin;
-    const role = admin?.role || null;
+  const updateUser = useCallback((updates) => {
+    const updated = { ...user, ...updates };
+    localStorage.setItem('omni_user', JSON.stringify(updated));
+    setUser(updated);
+  }, [user]);
 
-    return {
-      admin,
-      user: admin,
+  return (
+    <AuthContext.Provider value={{
+      user,
+      admin:   user?.role === 'super-admin'  ? user : null,
+      patient: user?.role === 'patient'      ? user : null,
+      doctor:  user?.role === 'doctor'       ? user : null,
+      isAuthenticated: !!user,
+      role: user?.role ?? null,
       login,
       logout,
-      isAuthenticated,
-      role,
-      workerId: admin?.workerId || null,
-      tenantId: admin?.tenantId || null,
-      hospitalName: admin?.hospitalName || null,
-      isSuperAdmin: role === 'super-admin',
-      isTenantAdmin: role === 'tenant-admin',
-      isDoctor: role === 'doctor',
-    };
-  }, [admin, login, logout]);
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+      updateUser,
+    }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
+}
+
+export function usePatientAuth() {
+  const { patient, isAuthenticated, role, login, logout, updateUser } = useAuth();
+  return {
+    patient,
+    isAuthenticated: isAuthenticated && role === 'patient',
+    login,
+    logout,
+    updatePatient: updateUser,
+  };
+}
+
+export function useDoctorAuth() {
+  const { doctor, isAuthenticated, role, login, logout } = useAuth();
+  return {
+    doctor,
+    isAuthenticated: isAuthenticated && role === 'doctor',
+    login,
+    logout,
+  };
 }

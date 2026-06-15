@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 const defaultHospital = {
   name: 'HeartBeat Medical Center',
@@ -9,48 +10,36 @@ const defaultHospital = {
 };
 
 function getInitials(name = '') {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join('')
-    .toUpperCase();
+  return name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 }
 
 function TenantLogo({ hospital }) {
   if (hospital.logoUrl) {
-    return (
-      <img
-        src={hospital.logoUrl}
-        alt={`${hospital.name} logo`}
-        className="tenant-logo-image"
-      />
-    );
+    return <img src={hospital.logoUrl} alt={`${hospital.name} logo`} className="tenant-logo-image" />;
   }
-
   return <div className="tenant-logo-fallback">{getInitials(hospital.name)}</div>;
 }
 
 export default function PatientLoginPage() {
   const hospital = defaultHospital;
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || '/portal/dashboard';
 
-  const [formData, setFormData] = useState({
-    emailOrPhone: '',
-    password: '',
-  });
+  // ✅ Use AuthContext instead of raw axios + localStorage
+  const { login } = useAuth();
 
+  const [formData, setFormData] = useState({ emailOrPhone: '', password: '' });
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setError('');
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -59,12 +48,42 @@ export default function PatientLoginPage() {
       return;
     }
 
-    // TODO: Replace with real login logic
-    // For now we just show a basic success pattern by clearing the form
-    setFormData({
-      emailOrPhone: '',
-      password: '',
-    });
+    setLoading(true);
+    try {
+      // TODO: swap this block with real API call when backend is ready:
+      // const res = await axios.post('http://localhost:5000/api/patients/login', {
+      //   emailOrPhone: formData.emailOrPhone,
+      //   password: formData.password,
+      // });
+      // login({ ...res.data.patient, role: 'patient' }, res.data.token);
+
+      // ✅ Demo login — goes through AuthContext properly
+      await new Promise((r) => setTimeout(r, 800));
+      login(
+        {
+          id: 1,
+          name: 'Jean-Paul Mbarga',
+          email: formData.emailOrPhone,
+          phone: '+237 677 000 000',
+          hospitalName: hospital.name,
+          role: 'patient',   // ← required for ProtectedRoute to pass
+        },
+        'demo_patient_token'
+      );
+
+      navigate(from, { replace: true });
+
+    } catch (err) {
+      if (err.response) {
+        setError(err.response.data?.message || 'Incorrect email/phone or password.');
+      } else if (err.request) {
+        setError('Cannot reach the server. Make sure your backend is running.');
+      } else {
+        setError('Something went wrong. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -87,18 +106,13 @@ export default function PatientLoginPage() {
           --border: #d6e2f0;
           --shadow-md: 0 12px 40px rgba(11, 30, 61, 0.10);
         }
-
-        * {
-          box-sizing: border-box;
-        }
-
+        * { box-sizing: border-box; }
         body {
           margin: 0;
           font-family: 'DM Sans', sans-serif;
           background: var(--cream);
           color: var(--text);
         }
-
         .tenant-page {
           min-height: 100vh;
           background: radial-gradient(circle at top left, rgba(15,168,155,0.12), transparent 55%),
@@ -108,7 +122,6 @@ export default function PatientLoginPage() {
           justify-content: center;
           padding: 40px 16px;
         }
-
         .tenant-auth-shell {
           width: 100%;
           max-width: 1080px;
@@ -120,7 +133,6 @@ export default function PatientLoginPage() {
           grid-template-columns: 1.1fr 0.9fr;
           overflow: hidden;
         }
-
         .tenant-auth-left {
           padding: 32px 40px;
           background: linear-gradient(135deg, #0b1e3d, #08152e);
@@ -130,21 +142,18 @@ export default function PatientLoginPage() {
           justify-content: space-between;
           gap: 32px;
         }
-
         .tenant-auth-header {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 12px;
         }
-
         .tenant-brand {
           display: flex;
           align-items: center;
           gap: 12px;
           min-width: 0;
         }
-
         .tenant-logo-image,
         .tenant-logo-fallback {
           width: 42px;
@@ -152,13 +161,11 @@ export default function PatientLoginPage() {
           border-radius: 12px;
           flex-shrink: 0;
         }
-
         .tenant-logo-image {
           object-fit: cover;
           background: #fff;
           border: 1px solid rgba(255,255,255,0.15);
         }
-
         .tenant-logo-fallback {
           display: flex;
           align-items: center;
@@ -168,18 +175,13 @@ export default function PatientLoginPage() {
           background: linear-gradient(135deg, var(--tenant-primary), var(--tenant-secondary));
           box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
         }
-
-        .tenant-brand-text {
-          min-width: 0;
-        }
-
+        .tenant-brand-text { min-width: 0; }
         .tenant-brand-name {
           font-family: 'Syne', sans-serif;
           font-size: 1rem;
           font-weight: 700;
           color: #fff;
         }
-
         .tenant-brand-sub {
           font-size: 0.76rem;
           color: rgba(255,255,255,0.55);
@@ -189,7 +191,6 @@ export default function PatientLoginPage() {
           text-overflow: ellipsis;
           max-width: 260px;
         }
-
         .tenant-auth-tag {
           padding: 4px 12px;
           border-radius: 999px;
@@ -200,35 +201,25 @@ export default function PatientLoginPage() {
           align-items: center;
           gap: 6px;
         }
-
         .tenant-auth-tag-dot {
           width: 7px;
           height: 7px;
           border-radius: 50%;
           background: #22c55e;
         }
-
-        .tenant-auth-main {
-          margin-top: 40px;
-        }
-
+        .tenant-auth-main { margin-top: 40px; }
         .tenant-auth-title {
           font-family: 'Syne', sans-serif;
           font-size: 2rem;
           margin: 0 0 10px;
         }
-
-        .tenant-auth-title span {
-          color: var(--tenant-primary);
-        }
-
+        .tenant-auth-title span { color: var(--tenant-primary); }
         .tenant-auth-sub {
           font-size: 0.96rem;
           color: rgba(226,232,240,0.8);
           max-width: 360px;
           line-height: 1.7;
         }
-
         .tenant-auth-highlight {
           margin-top: 28px;
           padding: 14px 16px;
@@ -238,12 +229,10 @@ export default function PatientLoginPage() {
           font-size: 0.8rem;
           color: rgba(226,232,240,0.9);
         }
-
         .tenant-auth-footer {
           font-size: 0.78rem;
           color: rgba(148,163,184,0.9);
         }
-
         .tenant-auth-right {
           padding: 32px 40px;
           background: rgba(247,249,252,0.98);
@@ -252,42 +241,21 @@ export default function PatientLoginPage() {
           justify-content: center;
           gap: 24px;
         }
-
-        .tenant-auth-form-header {
-          margin-bottom: 12px;
-        }
-
+        .tenant-auth-form-header { margin-bottom: 12px; }
         .tenant-auth-form-title {
           font-size: 1.5rem;
           font-weight: 700;
           color: var(--navy);
           margin: 0 0 4px;
         }
-
         .tenant-auth-form-sub {
           font-size: 0.9rem;
           color: var(--muted);
           margin: 0;
         }
-
-        form {
-          display: flex;
-          flex-direction: column;
-          gap: 18px;
-        }
-
-        .field {
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-        }
-
-        .field label {
-          font-size: 0.82rem;
-          font-weight: 600;
-          color: #1f2937;
-        }
-
+        form { display: flex; flex-direction: column; gap: 18px; }
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        .field label { font-size: 0.82rem; font-weight: 600; color: #1f2937; }
         .field-input {
           height: 46px;
           border-radius: 12px;
@@ -297,14 +265,13 @@ export default function PatientLoginPage() {
           outline: none;
           background: #f9fbff;
           transition: all 0.2s ease;
+          font-family: 'DM Sans', sans-serif;
         }
-
         .field-input:focus {
           border-color: var(--tenant-primary);
           box-shadow: 0 0 0 1px rgba(15,168,155,0.28);
           background: #ffffff;
         }
-
         .auth-error {
           font-size: 0.82rem;
           color: #b91c1c;
@@ -313,7 +280,6 @@ export default function PatientLoginPage() {
           border-radius: 10px;
           padding: 8px 10px;
         }
-
         .auth-primary-btn {
           height: 48px;
           border-radius: 12px;
@@ -329,13 +295,17 @@ export default function PatientLoginPage() {
           gap: 8px;
           box-shadow: 0 12px 26px rgba(15,168,155,0.35);
           transition: all 0.22s ease;
+          font-family: 'DM Sans', sans-serif;
         }
-
-        .auth-primary-btn:hover {
+        .auth-primary-btn:disabled {
+          opacity: 0.65;
+          cursor: not-allowed;
+          transform: none;
+        }
+        .auth-primary-btn:hover:not(:disabled) {
           transform: translateY(-1px);
           filter: brightness(0.98);
         }
-
         .auth-secondary-row {
           display: flex;
           justify-content: space-between;
@@ -345,17 +315,12 @@ export default function PatientLoginPage() {
           flex-wrap: wrap;
           gap: 8px;
         }
-
         .auth-link {
           color: var(--tenant-secondary);
           font-weight: 600;
           text-decoration: none;
         }
-
-        .auth-link:hover {
-          text-decoration: underline;
-        }
-
+        .auth-link:hover { text-decoration: underline; }
         .auth-footer-links {
           font-size: 0.8rem;
           color: var(--muted);
@@ -363,36 +328,15 @@ export default function PatientLoginPage() {
           flex-wrap: wrap;
           gap: 8px;
         }
-
         @media (max-width: 920px) {
-          .tenant-auth-shell {
-            grid-template-columns: 1fr;
-          }
-
-          .tenant-auth-left {
-            display: none;
-          }
-
-          .tenant-auth-right {
-            padding: 28px 22px;
-          }
+          .tenant-auth-shell { grid-template-columns: 1fr; }
+          .tenant-auth-left { display: none; }
+          .tenant-auth-right { padding: 28px 22px; }
         }
-
         @media (max-width: 640px) {
-          .tenant-auth-shell {
-            border-radius: 0;
-            border: none;
-            box-shadow: none;
-          }
-
-          .tenant-page {
-            padding: 0;
-            background: var(--navy);
-          }
-
-          .tenant-auth-right {
-            min-height: 100vh;
-          }
+          .tenant-auth-shell { border-radius: 0; border: none; box-shadow: none; }
+          .tenant-page { padding: 0; background: var(--navy); }
+          .tenant-auth-right { min-height: 100vh; }
         }
       `}</style>
 
@@ -419,24 +363,20 @@ export default function PatientLoginPage() {
                 Patient portal
               </span>
             </div>
-
             <div className="tenant-auth-main">
               <h1 className="tenant-auth-title">
-                Sign in to{' '}
-                <span>your care</span>
+                Sign in to <span>your care</span>
               </h1>
               <p className="tenant-auth-sub">
                 Access appointments, visit history, and follow-up notes securely, inside the
                 branded hospital tenant portal powered by OmniHealth.
               </p>
-
               <div className="tenant-auth-highlight">
                 Your account is specific to this hospital. You will see only your visits and
-                information linked to this hospital’s care team.
+                information linked to this hospital's care team.
               </div>
             </div>
           </div>
-
           <div className="tenant-auth-footer">
             Secure patient access · Encrypted data · Powered by OmniHealth
           </div>
@@ -459,7 +399,8 @@ export default function PatientLoginPage() {
                 value={formData.emailOrPhone}
                 onChange={handleChange}
                 className="field-input"
-                placeholder="e.g. you@example.com or +237 6XX XXX XXX"
+                placeholder="you@example.com or +237 6XX XXX XXX"
+                autoComplete="username"
               />
             </div>
 
@@ -472,13 +413,14 @@ export default function PatientLoginPage() {
                 onChange={handleChange}
                 className="field-input"
                 placeholder="Enter your password"
+                autoComplete="current-password"
               />
             </div>
 
-            {error && <div className="auth-error">{error}</div>}
+            {error && <div className="auth-error">⚠️ {error}</div>}
 
-            <button type="submit" className="auth-primary-btn">
-              Sign in
+            <button type="submit" className="auth-primary-btn" disabled={loading}>
+              {loading ? 'Signing in...' : 'Sign in →'}
             </button>
 
             <div className="auth-secondary-row">
@@ -497,9 +439,7 @@ export default function PatientLoginPage() {
 
             <div className="auth-footer-links">
               <span>Need help signing in?</span>
-              <Link to="/tenant/support" className="auth-link">
-                Contact hospital support
-              </Link>
+              <Link to="/tenant/support" className="auth-link">Contact hospital support</Link>
             </div>
           </form>
         </div>

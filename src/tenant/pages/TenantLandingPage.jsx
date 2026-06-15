@@ -1248,8 +1248,7 @@ export default function TenantLandingPage() {
         <div className="section-label">Why Choose Us</div>
         <h2 className="section-title">Healthcare made simpler for every patient and every visit.</h2>
         <p className="section-sub">
-          This landing page is designed to reflect the tenant hospital’s own brand while keeping
-          the modern OmniHealth experience consistent across all hospitals.
+          this is a summary of the services we offer at our Health Center
         </p>
 
         <div className="features-grid">

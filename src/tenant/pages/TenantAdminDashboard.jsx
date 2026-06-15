@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../components/DashboardLayout';
 
 const KPI_CARDS = [
@@ -342,21 +343,39 @@ function downloadCSV(filename, rows) {
   URL.revokeObjectURL(url);
 }
 
-function KpiCard({ item }) {
+function getCardRoute(id) {
+  const routes = {
+    appointments: '/tenant/admin/appointments',
+    patients: '/tenant/admin/patients',
+    doctors: '/tenant/admin/doctors',
+    approvals: '/tenant/admin/reports',
+  };
+
+  return routes[id] || '/tenant/admin/dashboard';
+}
+
+function KpiCard({ item, onClick }) {
   const tone = toneStyles(item.tone);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#E2ECF8] bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+    <button
+      type="button"
+      onClick={onClick}
+      className="relative w-full overflow-hidden rounded-2xl border border-[#E2ECF8] bg-white p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-teal/30"
+    >
       <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${tone.strip}`} />
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[0.78rem] font-medium text-textmuted">{item.label}</p>
           <h3 className="mt-2 font-display text-3xl font-bold text-navy">{formatNumber(item.value)}</h3>
           <p className="mt-2 text-xs text-textmuted">{item.note}</p>
+          <p className="mt-3 text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-teal">
+            Open section
+          </p>
         </div>
         <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone.iconBg}`}>{item.icon}</div>
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -375,13 +394,7 @@ function PanelCard({ title, subtitle, action, children, className = '' }) {
   );
 }
 
-function AppointmentModal({
-  open,
-  form,
-  onClose,
-  onChange,
-  onSave,
-}) {
+function AppointmentModal({ open, form, onClose, onChange, onSave }) {
   if (!open) return null;
 
   return (
@@ -517,6 +530,7 @@ function Toast({ message }) {
 }
 
 export default function TenantAdminDashboard() {
+  const navigate = useNavigate();
   const [appointments, setAppointments] = useState(APPOINTMENTS);
   const [statusFilter, setStatusFilter] = useState('all');
   const [departmentFilter, setDepartmentFilter] = useState('all');
@@ -663,7 +677,7 @@ export default function TenantAdminDashboard() {
       <div className="space-y-6">
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
           {KPI_CARDS.map((item) => (
-            <KpiCard key={item.id} item={item} />
+            <KpiCard key={item.id} item={item} onClick={() => navigate(getCardRoute(item.id))} />
           ))}
         </div>
 
@@ -788,7 +802,7 @@ export default function TenantAdminDashboard() {
                               </button>
                             )}
                             <button
-                              onClick={() => showToast(`Viewing appointment ${item.id}.`)}
+                              onClick={() => navigate('/tenant/admin/appointments')}
                               className="rounded-lg border border-[#D9E5F4] px-3 py-1.5 text-xs font-medium text-textmuted transition-colors hover:bg-offwhite hover:text-navy"
                             >
                               View
@@ -841,7 +855,7 @@ export default function TenantAdminDashboard() {
               subtitle="Status and patient load across active doctors in the hospital"
               action={
                 <button
-                  onClick={() => showToast('Doctor onboarding panel opened.')}
+                  onClick={() => navigate('/tenant/admin/doctors', { state: { openCreateDoctor: true } })}
                   className="rounded-xl bg-teal px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-dark"
                 >
                   Add Doctor
@@ -860,9 +874,11 @@ export default function TenantAdminDashboard() {
                       : 'bg-slate-400';
 
                   return (
-                    <div
+                    <button
                       key={doctor.id}
-                      className="flex flex-col gap-4 px-5 py-4 transition-colors hover:bg-[#F7FAFD] lg:flex-row lg:items-center"
+                      type="button"
+                      onClick={() => navigate('/tenant/admin/doctors')}
+                      className="flex w-full flex-col gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F7FAFD] lg:flex-row lg:items-center"
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <div
@@ -890,7 +906,7 @@ export default function TenantAdminDashboard() {
                         <span className={`h-2.5 w-2.5 rounded-full ${statusDot}`} />
                         <span className="text-xs capitalize text-textmuted">{doctor.status}</span>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -925,11 +941,16 @@ export default function TenantAdminDashboard() {
                     ['Completed', statusCounts.completed, 'bg-teal'],
                     ['Cancelled', statusCounts.cancelled, 'bg-rose-500'],
                   ].map(([label, value, dot]) => (
-                    <div key={label} className="flex items-center gap-3 text-sm">
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => navigate('/tenant/admin/appointments')}
+                      className="flex w-full items-center gap-3 text-left text-sm"
+                    >
                       <span className={`h-2.5 w-2.5 rounded-full ${dot}`} />
                       <span className="flex-1 text-textmuted">{label}</span>
                       <span className="font-semibold text-navy">{value}</span>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -940,7 +961,7 @@ export default function TenantAdminDashboard() {
               subtitle="Upcoming in the next few hours"
               action={
                 <button
-                  onClick={() => showToast('Full schedule view opened.')}
+                  onClick={() => navigate('/tenant/admin/appointments')}
                   className="rounded-xl border border-[#D9E5F4] px-4 py-2 text-xs font-semibold text-textmuted transition-colors hover:bg-offwhite hover:text-navy"
                 >
                   View all
@@ -951,7 +972,7 @@ export default function TenantAdminDashboard() {
                 {TODAY_SCHEDULE.map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => showToast(`Opened schedule for ${item.patient}.`)}
+                    onClick={() => navigate('/tenant/admin/appointments')}
                     className="flex w-full items-start gap-3 rounded-2xl border border-[#E2ECF8] px-4 py-3 text-left transition-all hover:border-teal hover:shadow-sm"
                   >
                     <div className="min-w-[48px] text-center">
@@ -972,7 +993,14 @@ export default function TenantAdminDashboard() {
             <PanelCard
               title="Messages"
               subtitle="Doctor and patient coordination"
-              action={<span className="rounded-full bg-rose-50 px-3 py-1 text-[0.68rem] font-semibold text-rose-600">3 new</span>}
+              action={
+                <button
+                  onClick={() => navigate('/tenant/support')}
+                  className="rounded-full bg-rose-50 px-3 py-1 text-[0.68rem] font-semibold text-rose-600 transition-colors hover:bg-rose-100"
+                >
+                  Open Support
+                </button>
+              }
             >
               <div className="flex border-b border-[#E2ECF8]">
                 {[
@@ -991,6 +1019,16 @@ export default function TenantAdminDashboard() {
                     {tab.label}
                   </button>
                 ))}
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-b border-[#E2ECF8] px-4 py-3">
+                <p className="text-xs text-textmuted">In-app chat is active here. For full support workflow, open Support.</p>
+                <button
+                  onClick={() => navigate('/tenant/support')}
+                  className="rounded-xl border border-[#D9E5F4] px-3 py-2 text-xs font-semibold text-textmuted transition-colors hover:bg-offwhite hover:text-navy"
+                >
+                  Go to Support
+                </button>
               </div>
 
               <div className="max-h-[280px] space-y-3 overflow-y-auto px-4 py-4">
